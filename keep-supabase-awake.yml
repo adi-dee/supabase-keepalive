@@ -1,0 +1,22 @@
+# Keeps the Supabase free project from being paused for inactivity.
+# Reads one pin every 3 days. Uses the public anon key that is already in main.js.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 9 */3 * *"   # every 3 days at 09:17 UTC
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one pin from Supabase
+        env:
+          SUPABASE_URL: https://ajokpxagznbqyczrruhq.supabase.co
+          SUPABASE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqb2tweGFnem5icXljenJydWhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg3MDY1MzcsImV4cCI6MjA3NDI4MjUzN30.l89lqejvhjDILilsFzmItC8_6PqyFQ9lRZwTr78YHnA
+        run: |
+          curl -sSf "$SUPABASE_URL/rest/v1/pins?select=*&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY" > /dev/null
+          echo "Supabase pinged"
